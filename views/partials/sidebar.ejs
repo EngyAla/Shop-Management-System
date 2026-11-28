@@ -1,0 +1,77 @@
+<aside class="sidebar" id="sidebar">
+  <!-- Brand -->
+  <a href="/dashboard" class="brand">
+    <i class="bi bi-shop-window me-2 fs-4"></i>
+    <span>ShopMaster</span>
+  </a>
+
+  <!-- Navigation Menu -->
+  <div class="sidebar-nav">
+    <div class="nav-section-title">Main</div>
+    <a href="/dashboard" class="sidebar-link <%= currentPath === '/dashboard' || currentPath === '/' ? 'active' : '' %>">
+      <i class="bi bi-grid-1x2"></i>
+      <span>Dashboard</span>
+    </a>
+
+    <!-- Order Management (Owner & Order Manager) -->
+    <% if (currentUser && (currentUser.userRole === 'OWNER' || currentUser.userRole === 'ORDER_MANAGER')) { %>
+      <div class="nav-section-title mt-3">Orders</div>
+      <a href="/orders/opened" class="sidebar-link <%= currentPath === '/orders/opened' ? 'active' : '' %>">
+        <i class="bi bi-clock-history"></i>
+        <span>Opened Orders</span>
+      </a>
+      <a href="/orders" class="sidebar-link <%= currentPath === '/orders' ? 'active' : '' %>">
+        <i class="bi bi-receipt"></i>
+        <span>All Orders</span>
+      </a>
+      <a href="/orders/new" class="sidebar-link <%= currentPath === '/orders/new' ? 'active' : '' %>">
+        <i class="bi bi-plus-circle"></i>
+        <span>Create Order</span>
+      </a>
+    <% } %>
+
+    <!-- Catalog Management (All can view, Owner & Item Manager can edit) -->
+    <div class="nav-section-title mt-3">Catalog</div>
+    <a href="/products" class="sidebar-link <%= currentPath.startsWith('/products') ? 'active' : '' %>">
+      <i class="bi bi-box-seam"></i>
+      <span>Products</span>
+    </a>
+    <a href="/categories" class="sidebar-link <%= currentPath.startsWith('/categories') ? 'active' : '' %>">
+      <i class="bi bi-tags"></i>
+      <span>Categories</span>
+    </a>
+
+    <!-- Reports Section (Owner only) -->
+    <% if (currentUser && currentUser.userRole === 'OWNER') { %>
+      <div class="nav-section-title mt-3">Reports</div>
+      <a href="/reports/products-by-category" class="sidebar-link <%= currentPath === '/reports/products-by-category' ? 'active' : '' %>">
+        <i class="bi bi-pie-chart"></i>
+        <span>Products by Category</span>
+      </a>
+      <a href="/reports/orders" class="sidebar-link <%= currentPath === '/reports/orders' ? 'active' : '' %>">
+        <i class="bi bi-bar-chart-line"></i>
+        <span>Orders Report</span>
+      </a>
+
+      <!-- Administration (Owner only) -->
+      <div class="nav-section-title mt-3">Administration</div>
+      <a href="/users" class="sidebar-link <%= currentPath.startsWith('/users') && currentPath !== '/users/change-password' ? 'active' : '' %>">
+        <i class="bi bi-people"></i>
+        <span>Employees</span>
+      </a>
+    <% } %>
+  </div>
+
+  <!-- Footer / Role Info -->
+  <div class="sidebar-footer text-muted">
+    <div class="d-flex align-items-center justify-content-between">
+      <div class="text-truncate">
+        <span class="d-block text-white fw-semibold small text-truncate"><%= currentUser ? currentUser.fullname : 'Guest' %></span>
+        <span class="badge <%= currentUser ? getRoleBadgeClass(currentUser.userRole) : 'bg-secondary' %> mt-1" style="font-size: 0.7rem;">
+          <%= currentUser ? currentUser.userRole.replace('_', ' ') : '' %>
+        </span>
+      </div>
+    </div>
+  </div>
+</aside>
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>

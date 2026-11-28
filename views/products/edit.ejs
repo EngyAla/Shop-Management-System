@@ -1,0 +1,117 @@
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white py-3 border-bottom">
+        <h5 class="card-title mb-0 fw-bold text-dark">
+          <i class="bi bi-pencil-square me-2 text-primary"></i>Edit Product
+        </h5>
+      </div>
+      <div class="card-body p-4">
+        <% if (errors && errors.general) { %>
+          <div class="alert alert-danger small mb-3"><%= errors.general %></div>
+        <% } %>
+
+        <form action="/products/<%= product._id %>" method="POST" enctype="multipart/form-data">
+          <div class="mb-3">
+            <label for="productName" class="form-label fw-semibold">Product Name</label>
+            <input 
+              type="text" 
+              class="form-control <%= errors && errors.productName ? 'is-invalid' : '' %>" 
+              id="productName" 
+              name="productName" 
+              value="<%= oldInput && oldInput.productName ? oldInput.productName : product.productName %>" 
+              required
+            >
+            <% if (errors && errors.productName) { %>
+              <div class="invalid-feedback"><%= errors.productName %></div>
+            <% } %>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-12 col-md-6">
+              <label for="categoryID" class="form-label fw-semibold">Category</label>
+              <select class="form-select <%= errors && errors.categoryID ? 'is-invalid' : '' %>" id="categoryID" name="categoryID" required>
+                <% if (categories && categories.length > 0) { %>
+                  <% categories.forEach(cat => { %>
+                    <option value="<%= cat._id %>" <%= (oldInput && oldInput.categoryID == cat._id.toString()) || product.category.categoryID.toString() == cat._id.toString() ? 'selected' : '' %>>
+                      <%= cat.categoryName %>
+                    </option>
+                  <% }) %>
+                <% } %>
+              </select>
+              <% if (errors && errors.categoryID) { %>
+                <div class="invalid-feedback"><%= errors.categoryID %></div>
+              <% } %>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="price" class="form-label fw-semibold">Price ($ USD)</label>
+              <div class="input-group">
+                <span class="input-group-text">$</span>
+                <input 
+                  type="number" 
+                  step="0.01" 
+                  min="0" 
+                  class="form-control <%= errors && errors.price ? 'is-invalid' : '' %>" 
+                  id="price" 
+                  name="price" 
+                  value="<%= oldInput && oldInput.price !== undefined ? oldInput.price : product.price %>" 
+                  required
+                >
+                <% if (errors && errors.price) { %>
+                  <div class="invalid-feedback"><%= errors.price %></div>
+                <% } %>
+              </div>
+            </div>
+          </div>
+
+          <!-- Existing Photos Management -->
+          <% if (product.photos && product.photos.length > 0) { %>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Current Photos</label>
+              <p class="text-muted small mb-2">Check the box below a photo to mark it for removal upon saving.</p>
+              <div class="row g-3">
+                <% product.photos.forEach((photo, idx) => { %>
+                  <div class="col-auto">
+                    <div class="card border p-1 text-center" style="width: 110px;">
+                      <img src="<%= photo %>" alt="Product photo" class="img-fluid rounded mb-2" style="height: 80px; object-fit: cover;">
+                      <div class="form-check d-flex justify-content-center align-items-center gap-1">
+                        <input class="form-check-input" type="checkbox" name="deletePhotos" value="<%= photo %>" id="delPhoto-<%= idx %>">
+                        <label class="form-check-label text-danger small" for="delPhoto-<%= idx %>">Delete</label>
+                      </div>
+                    </div>
+                  </div>
+                <% }) %>
+              </div>
+            </div>
+          <% } %>
+
+          <!-- Add New Photos -->
+          <div class="mb-4">
+            <label for="photoUploadInput" class="form-label fw-semibold">Add New Photos</label>
+            <input 
+              type="file" 
+              class="form-control" 
+              id="photoUploadInput" 
+              name="photos" 
+              accept="image/jpeg,image/png,image/webp" 
+              multiple
+            >
+            <div class="form-text">
+              Accepts JPEG, PNG, and WebP (up to 5 photos, max 5MB each).
+            </div>
+            <!-- Live Preview Container -->
+            <div id="imagePreviewContainer" class="row g-2 mt-2"></div>
+          </div>
+
+          <div class="d-flex justify-content-between">
+            <a href="/products/<%= product._id %>" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-check-lg me-1"></i>Save Changes
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

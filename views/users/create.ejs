@@ -1,0 +1,92 @@
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white py-3 border-bottom">
+        <h5 class="card-title mb-0 fw-bold text-dark">
+          <i class="bi bi-person-plus me-2 text-primary"></i>Create New Employee
+        </h5>
+      </div>
+      <div class="card-body p-4">
+        <% if (errors && errors.general) { %>
+          <div class="alert alert-danger small mb-3"><%= errors.general %></div>
+        <% } %>
+
+        <form action="/users" method="POST">
+          <div class="mb-3">
+            <label for="fullname" class="form-label fw-semibold">Full Name</label>
+            <input 
+              type="text" 
+              class="form-control <%= errors && errors.fullname ? 'is-invalid' : '' %>" 
+              id="fullname" 
+              name="fullname" 
+              value="<%= oldInput && oldInput.fullname ? oldInput.fullname : '' %>" 
+              placeholder="e.g. John Doe" 
+              required
+            >
+            <% if (errors && errors.fullname) { %>
+              <div class="invalid-feedback"><%= errors.fullname %></div>
+            <% } %>
+          </div>
+
+          <div class="mb-3">
+            <label for="username" class="form-label fw-semibold">Username</label>
+            <input 
+              type="text" 
+              class="form-control <%= errors && errors.username ? 'is-invalid' : '' %>" 
+              id="username" 
+              name="username" 
+              value="<%= oldInput && oldInput.username ? oldInput.username : '' %>" 
+              placeholder="e.g. jdoe (letters, numbers, underscores)" 
+              required
+            >
+            <div class="form-text">Used for sign in. Normalized to lowercase.</div>
+            <% if (errors && errors.username) { %>
+              <div class="invalid-feedback"><%= errors.username %></div>
+            <% } %>
+          </div>
+
+          <div class="mb-3">
+            <label for="password" class="form-label fw-semibold">Temporary Password</label>
+            <input 
+              type="password" 
+              class="form-control <%= errors && errors.password ? 'is-invalid' : '' %>" 
+              id="password" 
+              name="password" 
+              placeholder="At least 6 characters" 
+              required
+            >
+            <% if (errors && errors.password) { %>
+              <div class="invalid-feedback"><%= errors.password %></div>
+            <% } %>
+          </div>
+
+          <div class="mb-4">
+            <label for="userRole" class="form-label fw-semibold">Employee Role</label>
+            <select class="form-select <%= errors && errors.userRole ? 'is-invalid' : '' %>" id="userRole" name="userRole" required>
+              <option value="" disabled <%= !oldInput || !oldInput.userRole ? 'selected' : '' %>>Select role...</option>
+              <option value="ITEM_MANAGER" <%= oldInput && oldInput.userRole === 'ITEM_MANAGER' ? 'selected' : '' %>>
+                Item Manager (Manages categories & products)
+              </option>
+              <option value="ORDER_MANAGER" <%= oldInput && oldInput.userRole === 'ORDER_MANAGER' ? 'selected' : '' %>>
+                Order Manager (Creates & handles customer orders)
+              </option>
+              <option value="OWNER" <%= oldInput && oldInput.userRole === 'OWNER' ? 'selected' : '' %>>
+                Owner (Full administrative access & reports)
+              </option>
+            </select>
+            <% if (errors && errors.userRole) { %>
+              <div class="invalid-feedback"><%= errors.userRole %></div>
+            <% } %>
+          </div>
+
+          <div class="d-flex justify-content-between">
+            <a href="/users" class="btn btn-outline-secondary">Back to Employees</a>
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-check-lg me-1"></i>Save Employee
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

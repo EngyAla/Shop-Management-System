@@ -1,0 +1,188 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <div class="d-flex align-items-center gap-2">
+      <h3 class="fw-bold mb-0">Order <%= formatShortId(order._id) %></h3>
+      <span class="badge <%= getStatusBadgeClass(order.currentStatus) %> fs-6">
+        <%= order.currentStatus %>
+      </span>
+    </div>
+    <p class="text-muted mb-0 small mt-1">
+      Placed on <%= formatDate(order.orderDateTime) %> &bull; Database ID: <code><%= order._id %></code>
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="/orders" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left me-1"></i>Back to Orders
+    </a>
+    <% if (order.currentStatus !== 'Completed') { %>
+      <a href="/orders/<%= order._id %>/edit-status" class="btn btn-primary">
+        <i class="bi bi-arrow-repeat me-1"></i>Update Status
+      </a>
+    <% } %>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Left Column: Customer & Items -->
+  <div class="col-12 col-lg-8">
+    <!-- Customer Details Card -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white py-3 border-bottom">
+        <h6 class="card-title mb-0 fw-bold text-dark">
+          <i class="bi bi-person-circle me-2 text-primary"></i>Customer Information
+        </h6>
+      </div>
+      <div class="card-body p-4">
+        <div class="row g-3">
+          <div class="col-12 col-sm-6">
+            <span class="text-muted small d-block">Customer Name</span>
+            <span class="fw-semibold text-dark fs-6"><%= order.customer.customerName %></span>
+          </div>
+          <div class="col-12 col-sm-6">
+            <span class="text-muted small d-block">Phone Number</span>
+            <span class="fw-semibold text-dark fs-6">
+              <i class="bi bi-telephone me-1 text-muted"></i><%= order.customer.customerPhone %>
+            </span>
+          </div>
+          <div class="col-12">
+            <span class="text-muted small d-block">Shipping / Delivery Address</span>
+            <span class="text-dark"><%= order.customer.customerAddress || 'No address provided' %></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Order Items Card -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+        <h6 class="card-title mb-0 fw-bold text-dark">
+          <i class="bi bi-basket me-2 text-primary"></i>Purchased Items (<%= order.products ? order.products.length : 0 %>)
+        </h6>
+        <span class="text-muted small">Snapshotted historical prices</span>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Product</th>
+                <th class="text-end">Unit Price</th>
+                <th class="text-center">Quantity</th>
+                <th class="text-end">Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (order.products && order.products.length > 0) { %>
+                <% order.products.forEach(item => { %>
+                  <tr>
+                    <td>
+                      <div class="fw-semibold text-dark"><%= item.productName %></div>
+                      <small class="text-muted font-monospace"><%= item.productID %></small>
+                    </td>
+                    <td class="text-end text-muted"><%= formatCurrency(item.piecePrice) %></td>
+                    <td class="text-center">
+                      <span class="badge bg-light text-dark border px-2 py-1"><%= item.quantity %></span>
+                    </td>
+                    <td class="text-end fw-bold text-dark"><%= formatCurrency(item.subtotal) %></td>
+                  </tr>
+                <% }) %>
+              <% } %>
+            </tbody>
+            <tfoot class="table-light">
+              <tr>
+                <td colspan="3" class="text-end fw-bold fs-6">Order Grand Total:</td>
+                <td class="text-end fw-bold fs-5 text-primary"><%= formatCurrency(order.total) %></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Column: Meta, Assignment & History -->
+  <div class="col-12 col-lg-4">
+    <!-- Assignment Card (Owner can change, others can view) -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white py-3 border-bottom">
+        <h6 class="card-title mb-0 fw-bold text-dark">
+          <i class="bi bi-person-badge me-2 text-primary"></i>Assigned Employee
+        </h6>
+      </div>
+      <div class="card-body p-3">
+        <% if (currentUser && currentUser.userRole === 'OWNER') { %>
+          <form action="/orders/<%= order._id %>/assign" method="POST">
+            <div class="mb-3">
+              <label for="employeeId" class="form-label small text-muted">Assign this order to:</label>
+              <select name="employeeId" id="employeeId" class="form-select">
+                <option value="">-- Unassigned --</option>
+                <% if (typeof eligibleEmployees !== 'undefined' && eligibleEmployees.length > 0) { %>
+                  <% eligibleEmployees.forEach(emp => { %>
+                    <option value="<%= emp._id %>" <%= order.assignedTo && order.assignedTo._id.toString() === emp._id.toString() ? 'selected' : '' %>>
+                      <%= emp.fullname %> (<%= emp.userRole.replace('_', ' ') %>)
+                    </option>
+                  <% }) %>
+                <% } %>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-sm btn-outline-primary w-100">
+              <i class="bi bi-check-lg me-1"></i>Update Assignment
+            </button>
+          </form>
+        <% } else { %>
+          <div class="d-flex align-items-center gap-2">
+            <div class="stat-icon bg-light text-primary" style="width: 40px; height: 40px;">
+              <i class="bi bi-person"></i>
+            </div>
+            <div>
+              <div class="fw-semibold text-dark">
+                <%= order.assignedTo ? order.assignedTo.fullname : 'Unassigned' %>
+              </div>
+              <small class="text-muted"><%= order.assignedTo ? order.assignedTo.userRole.replace('_', ' ') : 'No employee assigned' %></small>
+            </div>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Status History Timeline -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white py-3 border-bottom">
+        <h6 class="card-title mb-0 fw-bold text-dark">
+          <i class="bi bi-activity me-2 text-primary"></i>Status History
+        </h6>
+      </div>
+      <div class="card-body p-3">
+        <% if (order.statusHistory && order.statusHistory.length > 0) { %>
+          <div class="timeline">
+            <% order.statusHistory.forEach((item, idx) => { %>
+              <div class="timeline-item">
+                <div class="d-flex align-items-center gap-2">
+                  <span class="badge <%= getStatusBadgeClass(item.statusName) %>">
+                    <%= item.statusName %>
+                  </span>
+                  <span class="small text-muted"><%= formatDate(item.statusDateTime) %></span>
+                </div>
+                <div class="small text-secondary mt-1">
+                  Updated by: 
+                  <strong><%= item.changedBy ? item.changedBy.fullname : 'System / Initial' %></strong>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        <% } else { %>
+          <p class="text-muted small mb-0">No history logged.</p>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Order Metadata -->
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-3 small text-muted">
+        <div><strong>Created by:</strong> <%= order.createdBy ? order.createdBy.fullname : 'System' %></div>
+        <div class="mt-1"><strong>Created at:</strong> <%= formatDate(order.orderDateTime) %></div>
+        <div class="mt-1"><strong>Last updated:</strong> <%= formatDate(order.updatedAt) %></div>
+      </div>
+    </div>
+  </div>
+</div>

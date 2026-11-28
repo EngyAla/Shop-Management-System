@@ -1,0 +1,98 @@
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white py-3 border-bottom">
+        <h5 class="card-title mb-0 fw-bold text-dark">
+          <i class="bi bi-box-seam me-2 text-primary"></i>Add New Product
+        </h5>
+      </div>
+      <div class="card-body p-4">
+        <% if (errors && errors.general) { %>
+          <div class="alert alert-danger small mb-3"><%= errors.general %></div>
+        <% } %>
+
+        <form action="/products" method="POST" enctype="multipart/form-data">
+          <div class="mb-3">
+            <label for="productName" class="form-label fw-semibold">Product Name</label>
+            <input 
+              type="text" 
+              class="form-control <%= errors && errors.productName ? 'is-invalid' : '' %>" 
+              id="productName" 
+              name="productName" 
+              value="<%= oldInput && oldInput.productName ? oldInput.productName : '' %>" 
+              placeholder="e.g. Wireless Noise-Cancelling Headphones" 
+              required
+            >
+            <% if (errors && errors.productName) { %>
+              <div class="invalid-feedback"><%= errors.productName %></div>
+            <% } %>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-12 col-md-6">
+              <label for="categoryID" class="form-label fw-semibold">Category</label>
+              <select class="form-select <%= errors && errors.categoryID ? 'is-invalid' : '' %>" id="categoryID" name="categoryID" required>
+                <option value="" disabled <%= !oldInput || !oldInput.categoryID ? 'selected' : '' %>>Select category...</option>
+                <% if (categories && categories.length > 0) { %>
+                  <% categories.forEach(cat => { %>
+                    <option value="<%= cat._id %>" <%= oldInput && oldInput.categoryID == cat._id.toString() ? 'selected' : '' %>>
+                      <%= cat.categoryName %>
+                    </option>
+                  <% }) %>
+                <% } %>
+              </select>
+              <% if (errors && errors.categoryID) { %>
+                <div class="invalid-feedback"><%= errors.categoryID %></div>
+              <% } %>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="price" class="form-label fw-semibold">Price ($ USD)</label>
+              <div class="input-group">
+                <span class="input-group-text">$</span>
+                <input 
+                  type="number" 
+                  step="0.01" 
+                  min="0" 
+                  class="form-control <%= errors && errors.price ? 'is-invalid' : '' %>" 
+                  id="price" 
+                  name="price" 
+                  value="<%= oldInput && oldInput.price !== undefined ? oldInput.price : '' %>" 
+                  placeholder="0.00" 
+                  required
+                >
+                <% if (errors && errors.price) { %>
+                  <div class="invalid-feedback"><%= errors.price %></div>
+                <% } %>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label for="photoUploadInput" class="form-label fw-semibold">Product Photos</label>
+            <input 
+              type="file" 
+              class="form-control" 
+              id="photoUploadInput" 
+              name="photos" 
+              accept="image/jpeg,image/png,image/webp" 
+              multiple
+            >
+            <div class="form-text">
+              Accepts JPEG, PNG, and WebP (up to 5 photos, max 5MB each).
+            </div>
+            <!-- Live Preview Container -->
+            <div id="imagePreviewContainer" class="row g-2 mt-2"></div>
+          </div>
+
+          <div class="d-flex justify-content-between">
+            <a href="/products" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-check-lg me-1"></i>Save Product
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,41 @@
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white py-3 border-bottom">
+        <h5 class="card-title mb-0 fw-bold text-dark">
+          <i class="bi bi-pencil-square me-2 text-primary"></i>Edit Category
+        </h5>
+      </div>
+      <div class="card-body p-4">
+        <div class="alert alert-info small mb-3">
+          <i class="bi bi-info-circle me-1"></i>
+          Renaming this category will automatically synchronize the updated name across all associated products in the catalog.
+        </div>
+
+        <form action="/categories/<%= category._id %>" method="POST">
+          <div class="mb-4">
+            <label for="categoryName" class="form-label fw-semibold">Category Name</label>
+            <input 
+              type="text" 
+              class="form-control <%= errors && errors.categoryName ? 'is-invalid' : '' %>" 
+              id="categoryName" 
+              name="categoryName" 
+              value="<%= oldInput && oldInput.categoryName ? oldInput.categoryName : category.categoryName %>" 
+              required
+            >
+            <% if (errors && errors.categoryName) { %>
+              <div class="invalid-feedback"><%= errors.categoryName %></div>
+            <% } %>
+          </div>
+
+          <div class="d-flex justify-content-between">
+            <a href="/categories" class="btn btn-outline-secondary">Back to Categories</a>
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-check-lg me-1"></i>Save Changes
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,62 @@
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white py-3 border-bottom">
+        <h5 class="card-title mb-0 fw-bold text-dark">
+          <i class="bi bi-arrow-repeat me-2 text-primary"></i>Update Order Status
+        </h5>
+      </div>
+      <div class="card-body p-4">
+        <div class="mb-4 p-3 bg-light rounded border">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <span class="text-muted small d-block">Order Reference</span>
+              <span class="fw-bold fs-5 text-dark"><%= formatShortId(order._id) %></span>
+            </div>
+            <div class="text-end">
+              <span class="text-muted small d-block">Current Status</span>
+              <span class="badge <%= getStatusBadgeClass(order.currentStatus) %> fs-6">
+                <%= order.currentStatus %>
+              </span>
+            </div>
+          </div>
+          <div class="mt-2 pt-2 border-top small text-muted">
+            Customer: <strong><%= order.customer.customerName %></strong> &bull; Total: <strong><%= formatCurrency(order.total) %></strong>
+          </div>
+        </div>
+
+        <% if (availableStatuses && availableStatuses.length > 0) { %>
+          <form action="/orders/<%= order._id %>/status" method="POST">
+            <div class="mb-4">
+              <label for="status" class="form-label fw-semibold">New Status</label>
+              <select name="status" id="status" class="form-select form-select-lg" required>
+                <option value="" disabled selected>-- Select Next Status --</option>
+                <% availableStatuses.forEach(st => { %>
+                  <option value="<%= st %>"><%= st %></option>
+                <% }) %>
+              </select>
+              <div class="form-text">
+                Status changes are recorded in the order's immutable history along with your employee identity and timestamp.
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-between">
+              <a href="/orders/<%= order._id %>" class="btn btn-outline-secondary">Cancel</a>
+              <button type="submit" class="btn btn-primary px-4">
+                <i class="bi bi-check2-circle me-1"></i>Save Status Update
+              </button>
+            </div>
+          </form>
+        <% } else { %>
+          <div class="alert alert-info mb-4">
+            <i class="bi bi-info-circle me-1"></i>
+            This order is currently <strong><%= order.currentStatus %></strong> and has reached its final state. No further status changes are permitted.
+          </div>
+          <a href="/orders/<%= order._id %>" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Back to Order Details
+          </a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>

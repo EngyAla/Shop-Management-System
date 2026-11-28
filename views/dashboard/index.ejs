@@ -1,0 +1,237 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h3 class="fw-bold mb-1">Shop Dashboard</h3>
+    <p class="text-muted mb-0">Overview of inventory, categories, orders, and sales activity.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <% if (currentUser && (currentUser.userRole === 'OWNER' || currentUser.userRole === 'ORDER_MANAGER')) { %>
+      <a href="/orders/new" class="btn btn-primary d-flex align-items-center gap-1 shadow-sm">
+        <i class="bi bi-plus-circle"></i>
+        <span>New Order</span>
+      </a>
+    <% } %>
+    <% if (currentUser && (currentUser.userRole === 'OWNER' || currentUser.userRole === 'ITEM_MANAGER')) { %>
+      <a href="/products/new" class="btn btn-outline-primary d-flex align-items-center gap-1">
+        <i class="bi bi-box-seam"></i>
+        <span>Add Product</span>
+      </a>
+    <% } %>
+  </div>
+</div>
+
+<!-- Stat Cards -->
+<div class="row g-3 mb-4">
+  <!-- Total Products -->
+  <div class="col-12 col-sm-6 col-xl-2">
+    <div class="card stat-card border-0 shadow-sm bg-white p-3 h-100">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <span class="text-muted small fw-semibold text-uppercase">Products</span>
+          <h3 class="fw-bold my-1 text-dark"><%= metrics.totalProducts %></h3>
+          <a href="/products" class="small text-decoration-none">View all &rarr;</a>
+        </div>
+        <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+          <i class="bi bi-box-seam"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Total Categories -->
+  <div class="col-12 col-sm-6 col-xl-2">
+    <div class="card stat-card border-0 shadow-sm bg-white p-3 h-100">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <span class="text-muted small fw-semibold text-uppercase">Categories</span>
+          <h3 class="fw-bold my-1 text-dark"><%= metrics.totalCategories %></h3>
+          <a href="/categories" class="small text-decoration-none">Manage &rarr;</a>
+        </div>
+        <div class="stat-icon bg-info bg-opacity-10 text-info">
+          <i class="bi bi-tags"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Total Orders -->
+  <div class="col-12 col-sm-6 col-xl-2">
+    <div class="card stat-card border-0 shadow-sm bg-white p-3 h-100">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <span class="text-muted small fw-semibold text-uppercase">Total Orders</span>
+          <h3 class="fw-bold my-1 text-dark"><%= metrics.totalOrders %></h3>
+          <a href="/orders" class="small text-decoration-none">All orders &rarr;</a>
+        </div>
+        <div class="stat-icon bg-dark bg-opacity-10 text-dark">
+          <i class="bi bi-receipt"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pending Orders -->
+  <div class="col-12 col-sm-6 col-xl-2">
+    <div class="card stat-card border-0 shadow-sm bg-white p-3 h-100">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <span class="text-muted small fw-semibold text-uppercase">Pending</span>
+          <h3 class="fw-bold my-1 text-warning"><%= metrics.pendingOrders %></h3>
+          <a href="/orders/opened?status=Pending" class="small text-decoration-none text-warning">Action required &rarr;</a>
+        </div>
+        <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+          <i class="bi bi-clock-history"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- In Progress Orders -->
+  <div class="col-12 col-sm-6 col-xl-2">
+    <div class="card stat-card border-0 shadow-sm bg-white p-3 h-100">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <span class="text-muted small fw-semibold text-uppercase">In Progress</span>
+          <h3 class="fw-bold my-1 text-info"><%= metrics.inProgressOrders %></h3>
+          <a href="/orders/opened?status=In Progress" class="small text-decoration-none text-info">Processing &rarr;</a>
+        </div>
+        <div class="stat-icon bg-info bg-opacity-10 text-info">
+          <i class="bi bi-gear-wide-connected"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Completed Orders -->
+  <div class="col-12 col-sm-6 col-xl-2">
+    <div class="card stat-card border-0 shadow-sm bg-white p-3 h-100">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <span class="text-muted small fw-semibold text-uppercase">Completed</span>
+          <h3 class="fw-bold my-1 text-success"><%= metrics.completedOrders %></h3>
+          <a href="/orders?status=Completed" class="small text-decoration-none text-success">View &rarr;</a>
+        </div>
+        <div class="stat-icon bg-success bg-opacity-10 text-success">
+          <i class="bi bi-check-circle"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Recent Orders Table -->
+  <div class="col-12 col-xl-8">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+        <h6 class="card-title mb-0 fw-bold text-dark">
+          <i class="bi bi-clock-history me-2 text-primary"></i>Recent Orders
+        </h6>
+        <% if (currentUser && (currentUser.userRole === 'OWNER' || currentUser.userRole === 'ORDER_MANAGER')) { %>
+          <a href="/orders" class="btn btn-sm btn-link text-decoration-none">View All Orders</a>
+        <% } %>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Order ID</th>
+                <th>Customer</th>
+                <th>Date</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (recentOrders && recentOrders.length > 0) { %>
+                <% recentOrders.forEach(order => { %>
+                  <tr>
+                    <td>
+                      <span class="fw-semibold text-primary"><%= formatShortId(order._id) %></span>
+                    </td>
+                    <td>
+                      <div class="fw-medium text-dark"><%= order.customer.customerName %></div>
+                      <small class="text-muted"><%= order.customer.customerPhone %></small>
+                    </td>
+                    <td><%= formatDate(order.orderDateTime) %></td>
+                    <td class="fw-bold text-dark"><%= formatCurrency(order.total) %></td>
+                    <td>
+                      <span class="badge <%= getStatusBadgeClass(order.currentStatus) %>">
+                        <%= order.currentStatus %>
+                      </span>
+                    </td>
+                    <td class="text-end">
+                      <% if (currentUser && (currentUser.userRole === 'OWNER' || currentUser.userRole === 'ORDER_MANAGER')) { %>
+                        <a href="/orders/<%= order._id %>" class="btn btn-sm btn-outline-secondary">
+                          <i class="bi bi-eye"></i> View
+                        </a>
+                      <% } else { %>
+                        <span class="text-muted small">&mdash;</span>
+                      <% } %>
+                    </td>
+                  </tr>
+                <% }) %>
+              <% } else { %>
+                <tr>
+                  <td colspan="6" class="text-center py-4 text-muted">
+                    <i class="bi bi-inbox fs-3 d-block mb-1"></i>
+                    No orders have been placed yet.
+                  </td>
+                </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recently Added Products -->
+  <div class="col-12 col-xl-4">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+        <h6 class="card-title mb-0 fw-bold text-dark">
+          <i class="bi bi-box-seam me-2 text-primary"></i>Recent Products
+        </h6>
+        <a href="/products" class="btn btn-sm btn-link text-decoration-none">Catalog</a>
+      </div>
+      <div class="card-body p-3">
+        <% if (recentProducts && recentProducts.length > 0) { %>
+          <div class="list-group list-group-flush">
+            <% recentProducts.forEach(prod => { %>
+              <div class="list-group-item px-0 py-2 d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center gap-3">
+                  <% if (prod.photos && prod.photos.length > 0) { %>
+                    <img src="<%= prod.photos[0] %>" alt="<%= prod.productName %>" class="product-thumbnail">
+                  <% } else { %>
+                    <div class="product-thumbnail d-flex align-items-center justify-content-center bg-light text-muted">
+                      <i class="bi bi-image"></i>
+                    </div>
+                  <% } %>
+                  <div>
+                    <a href="/products/<%= prod._id %>" class="text-dark fw-medium text-decoration-none text-truncate d-block" style="max-width: 160px;">
+                      <%= prod.productName %>
+                    </a>
+                    <small class="text-muted"><%= prod.category.categoryName %></small>
+                  </div>
+                </div>
+                <div class="text-end">
+                  <div class="fw-bold text-primary"><%= formatCurrency(prod.price) %></div>
+                  <span class="badge <%= prod.isActive ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' %>" style="font-size: 0.65rem;">
+                    <%= prod.isActive ? 'Active' : 'Inactive' %>
+                  </span>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        <% } else { %>
+          <div class="text-center py-4 text-muted">
+            <i class="bi bi-box fs-3 d-block mb-1"></i>
+            No products added yet.
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>

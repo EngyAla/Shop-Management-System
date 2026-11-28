@@ -1,0 +1,70 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h3 class="fw-bold mb-1">Categories</h3>
+    <p class="text-muted mb-0">Organize your shop products into dynamic categories.</p>
+  </div>
+  <% if (currentUser && (currentUser.userRole === 'OWNER' || currentUser.userRole === 'ITEM_MANAGER')) { %>
+    <a href="/categories/new" class="btn btn-primary d-flex align-items-center gap-1 shadow-sm">
+      <i class="bi bi-plus-circle"></i>
+      <span>Add Category</span>
+    </a>
+  <% } %>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Category Name</th>
+            <th>Associated Products</th>
+            <th>Created Date</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (categories && categories.length > 0) { %>
+            <% categories.forEach(cat => { %>
+              <tr>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="stat-icon bg-info bg-opacity-10 text-info" style="width: 36px; height: 36px; font-size: 1.1rem;">
+                      <i class="bi bi-tag-fill"></i>
+                    </div>
+                    <span class="fw-semibold text-dark"><%= cat.categoryName %></span>
+                  </div>
+                </td>
+                <td>
+                  <span class="badge bg-light text-dark border">
+                    <i class="bi bi-box-seam me-1"></i><%= cat.productCount %> <%= cat.productCount === 1 ? 'Product' : 'Products' %>
+                  </span>
+                  <% if (cat.productCount > 0) { %>
+                    <a href="/products?categoryId=<%= cat._id %>" class="btn btn-sm btn-link text-decoration-none py-0">View products</a>
+                  <% } %>
+                </td>
+                <td><%= formatDate(cat.createdAt) %></td>
+                <td class="text-end">
+                  <% if (currentUser && (currentUser.userRole === 'OWNER' || currentUser.userRole === 'ITEM_MANAGER')) { %>
+                    <a href="/categories/<%= cat._id %>/edit" class="btn btn-sm btn-outline-secondary">
+                      <i class="bi bi-pencil-square me-1"></i>Edit
+                    </a>
+                  <% } else { %>
+                    <span class="text-muted small">&mdash;</span>
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr>
+              <td colspan="4" class="text-center py-4 text-muted">
+                <i class="bi bi-tags fs-3 d-block mb-1"></i>
+                No categories found. Click "Add Category" to create one.
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
